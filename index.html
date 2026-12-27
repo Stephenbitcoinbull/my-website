@@ -1,580 +1,250 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Robotics Testing Portal</title>
-    <meta name="description" content="Robotics module test environment">
-    <style>
-        :root { 
-            --primary: #2c3e50; 
-            --secondary: #34495e; 
-            --accent: #3498db; 
-            --success: #27ae60;
-            --warning: #e67e22;
-            --text: #ecf0f1; 
-        }
-        
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            margin: 0; 
-            background: #f4f7f6; 
-            color: #333; 
-        }
-        
-        /* (top-left) */
-        #dev-portal { 
-            position: absolute; 
-            top: 10px; 
-            left: 10px; 
-            opacity: 0.1; 
-            transition: opacity 0.3s; 
-            z-index: 100; 
-        }
-        #dev-portal:hover { 
-            opacity: 1; 
-        }
-        #access-key { 
-            border: 1px solid #ccc; 
-            border-radius: 4px; 
-            padding: 5px; 
-            font-size: 10px; 
-            width: 100px; 
-            background: rgba(255,255,255,0.8); 
-            outline: none; 
-        }
-        
-        /* bottom-right corner */
-        #right-corner {
-            position: fixed;
-            bottom: 10px;
-            right: 10px;
-            width: 30px;
-            height: 30px;
-            background: transparent;
-            z-index: 100;
-            cursor: pointer;
-            opacity: 0.1;
-            transition: opacity 0.3s;
-            border-radius: 50%;
-            border: 1px dashed #666;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            color: #666;
-        }
-        #right-corner:hover {
-            opacity: 0.5;
-            background: rgba(255,255,255,0.3);
-        }
-        #right-corner-input-container {
-            position: fixed;
-            bottom: 50px;
-            right: 10px;
-            display: none;
-            background: white;
-            padding: 10px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-            z-index: 101;
-            border: 1px solid #ccc;
-        }
-        #right-corner-input {
-            padding: 8px;
-            border: 1px solid #3498db;
-            border-radius: 4px;
-            width: 150px;
-            font-size: 12px;
-        }
-        #right-corner-submit {
-            background: #3498db;
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            margin-left: 5px;
-        }
-
-        nav { 
-            background: var(--primary); 
-            padding: 1rem 2rem; 
-            display: flex; 
-            align-items: center; 
-            justify-content: space-between; 
-            color: white; 
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        
-        .logo { 
-            font-weight: bold; 
-            font-size: 1.2rem; 
-            letter-spacing: 1px; 
-        }
-        
-        .nav-links { 
-            display: flex; 
-            gap: 20px; 
-        }
-        
-        .dropdown { 
-            position: relative; 
-            cursor: pointer; 
-            font-size: 0.9rem; 
-        }
-        
-        .dropdown-content { 
-            display: none; 
-            position: absolute; 
-            background: white; 
-            color: black; 
-            min-width: 200px; 
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2); 
-            z-index: 10; 
-            padding: 15px; 
-            border-radius: 8px; 
-            top: 25px; 
-            left: 0;
-            border-top: 3px solid var(--accent);
-        }
-        
-        .dropdown:hover .dropdown-content { 
-            display: block; 
-        }
-        
-        .status-indicator {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-right: 8px;
-        }
-        
-        .status-online { background: #2ecc71; }
-        .status-offline { background: #e74c3c; }
-        .status-warning { background: #f39c12; }
-
-        .hero { 
-            padding: 80px 20px; 
-            text-align: center; 
-            background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), url('https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1350&q=80'); 
-            background-size: cover; 
-            color: white; 
-        }
-        
-        .status-tag { 
-            background: var(--warning); 
-            color: white; 
-            padding: 4px 12px; 
-            border-radius: 20px; 
-            font-size: 0.8rem; 
-            text-transform: uppercase; 
-            margin-left: 10px; 
-            letter-spacing: 1px;
-        }
-        
-        .content { 
-            max-width: 1200px; 
-            margin: 40px auto; 
-            padding: 0 20px; 
-            line-height: 1.8; 
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 25px;
-        }
-        
-        .card { 
-            background: white; 
-            border-radius: 12px; 
-            padding: 25px; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05); 
-            margin-bottom: 0;
-            transition: transform 0.2s, box-shadow 0.2s;
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-        
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
-        }
-        
-        .card h2 {
-            color: var(--primary);
-            border-bottom: 2px solid var(--accent);
-            padding-bottom: 10px;
-            margin-top: 0;
-            font-size: 1.3rem;
-        }
-        
-        .data-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #ecf0f1;
-        }
-        
-        .data-label {
-            font-weight: 600;
-            color: #7f8c8d;
-        }
-        
-        .data-value {
-            font-family: 'Courier New', monospace;
-            font-weight: 600;
-        }
-        
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: #ecf0f1;
-            border-radius: 4px;
-            margin: 10px 0;
-            overflow: hidden;
-        }
-        
-        .progress-fill {
-            height: 100%;
-            background: var(--accent);
-            width: 0%;
-            transition: width 0.5s;
-        }
-        
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-        
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: all 0.2s;
-        }
-        
-        .btn-primary {
-            background: var(--accent);
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            background: #2980b9;
-            transform: scale(1.02);
-        }
-        
-        .btn-success {
-            background: var(--success);
-            color: white;
-        }
-        
-        .btn-success:hover {
-            background: #229954;
-        }
-        
-        .btn-warning {
-            background: var(--warning);
-            color: white;
-        }
-        
-        .btn-warning:hover {
-            background: #d35400;
-        }
-        
-        .metric-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin: 20px 0;
-        }
-        
-        .metric {
-            text-align: center;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 8px;
-        }
-        
-        .metric-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--primary);
-        }
-        
-        .metric-label {
-            font-size: 0.8rem;
-            color: #7f8c8d;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        
-        .log-console {
-            background: #1e272e;
-            color: #ecf0f1;
-            padding: 15px;
-            border-radius: 8px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.8rem;
-            height: 150px;
-            overflow-y: auto;
-            margin-top: 15px;
-        }
-        
-        .log-entry {
-            padding: 3px 0;
-            border-bottom: 1px solid #34495e;
-            color: #bdc3c7;
-        }
-        
-        .log-time {
-            color: #3498db;
-            margin-right: 10px;
-        }
-        
-        footer {
-            background: var(--primary);
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-            font-size: 0.8rem;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Stephen Walsh's independent software projects: Tank Wars, TGSN, Chess Coordinate Trainer and Mental Math Maniac.">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>Stephen Walsh — Project Dashboard</title>
+  <style>
+    :root {
+      --paper: #f6f5f1; --surface: #fff; --ink: #17222f; --muted: #5d6874;
+      --line: #dce0e0; --navy: #152b3e; --accent: #186f67; --accent-soft: #e2eeea;
+      --radius: 16px; --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; font-size: 16px; line-height: 1.6; }
+    button, input { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #439c8e; outline-offset: 4px; }
+    .wrap { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
+    .masthead { border-bottom: 1px solid var(--line); }
+    .masthead-inner { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .wordmark { font-size: 19px; letter-spacing: -.055em; font-weight: 750; white-space: nowrap; }
+    .wordmark span { color: var(--accent); }
+    .nav { display: flex; align-items: center; gap: 30px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .nav a:hover { color: var(--accent); }
+    .github { display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--line); padding: 8px 14px; border-radius: 7px; color: var(--ink); }
+    .github:hover { background: var(--surface); }
+    .hero { display: flex; align-items: end; justify-content: space-between; gap: 32px; padding: 62px 0 34px; }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-weight: 750; font-size: clamp(44px, 6.1vw, 76px); line-height: 1.01; letter-spacing: -.065em; }
+    .hero p { font-size: 17px; line-height: 1.65; color: var(--muted); max-width: 560px; margin-top: 18px; }
+    .hero-aside { text-align: right; padding-bottom: 4px; flex: 0 0 auto; }
+    .hero-aside strong { font-size: 32px; line-height: 1.1; letter-spacing: -.06em; font-weight: 650; }
+    .hero-aside span { display: block; color: var(--muted); font-size: 13px; }
+    .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+    .section-title h2 { font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -.035em; }
+    .section-title .sub { color: var(--muted); font-size: 13px; }
+    .featured { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); color: #f9fbfc; background: var(--navy); border-radius: var(--radius); overflow: hidden; border: 1px solid #264353; }
+    .feature-copy { padding: 34px 34px 30px; display: flex; flex-direction: column; align-items: flex-start; }
+    .project-type { color: var(--muted); font-family: var(--mono); font-size: 12px; line-height: 1.4; }
+    .featured .project-type { color: #9dc9c1; }
+    .feature-copy h3 { font-size: clamp(38px, 4vw, 57px); font-weight: 750; letter-spacing: -.055em; line-height: 1.02; margin: 9px 0 13px; }
+    .feature-copy p { color: #ccd8dd; font-size: 15px; line-height: 1.65; max-width: 390px; }
+    .feature-facts { display: flex; flex-wrap: wrap; gap: 13px 24px; padding: 24px 0 26px; margin-top: auto; }
+    .feature-facts div { border-left: 1px solid #55787e; padding-left: 12px; }
+    .feature-facts strong { display: block; font-weight: 650; font-size: 17px; color: #fff; line-height: 1.25; }
+    .feature-facts span { color: #9fb3ba; font-size: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 15px; min-height: 44px; padding: 10px 17px; font-weight: 680; font-size: 14px; line-height: 1.3; border-radius: 7px; border: 1px solid transparent; }
+    .btn-primary { background: #d7eee5; color: #15392f; }
+    .btn-primary:hover { background: #fff; }
+    .btn-outline { color: var(--ink); background: var(--surface); border-color: var(--line); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .arrow { font-size: 20px; line-height: 1; font-weight: 500; }
+    .lab { min-width: 0; background: #102537; padding: 20px; border-left: 1px solid #264353; display: flex; flex-direction: column; gap: 10px; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #b8c9ce; font-size: 12px; font-family: var(--mono); }
+    .lab-head strong { color: #f2f6f6; font-size: 12px; font-weight: 600; }
+    .canvas-frame { overflow: hidden; border: 1px solid #345064; border-radius: 9px; background: #102334; }
+    #trajectory-canvas { display: block; width: 100%; height: auto; aspect-ratio: 2.2; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: auto; padding: 3px 0 1px; }
+    .control { min-width: 0; }
+    .control label { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #c9d6da; }
+    .control output { color: #e1f4e9; font-family: var(--mono); }
+    .control input { accent-color: #83d4b0; width: 100%; height: 18px; margin: 5px 0 0; cursor: pointer; }
+    .lab-note { color: #a5b8bf; font-size: 11px; line-height: 1.4; }
+    .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-top: 16px; }
+    .project { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 24px; }
+    .project-icon { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 8px; background: var(--accent-soft); color: #1c655a; font-size: 23px; font-weight: 650; margin-bottom: 18px; }
+    .chat-icon { font-size: 20px; font-family: var(--mono); letter-spacing: -.15em; padding-right: 3px; }
+    .project h3 { margin: 7px 0 9px; font-weight: 700; font-size: 22px; line-height: 1.18; letter-spacing: -.04em; }
+    .project p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .project .detail { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 18px; border-top: 1px solid #e7e8e8; width: 100%; padding-top: 13px; }
+    .project .detail strong { color: var(--ink); font-weight: 650; }
+    .project .btn { margin-top: 17px; }
+    .project .push { flex: 1; }
+    .history { margin-block: 52px 48px; }
+    .history-body { display: grid; grid-template-columns: 1fr 1.15fr; gap: 36px; border-top: 1px solid var(--line); padding-top: 23px; }
+    .history-copy h3 { font-size: 27px; font-weight: 700; letter-spacing: -.04em; margin-bottom: 12px; line-height: 1.2; }
+    .history-copy p { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 12px; }
+    .history-copy .btn { margin-top: 3px; }
+    #portal-status { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .flow { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+    .step { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+    .step strong { font-size: 14px; display: block; line-height: 1.25; margin-bottom: 6px; }
+    .step span { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .step .tech { color: var(--accent); font-family: var(--mono); font-size: 11px; margin-bottom: 6px; }
+    footer { padding: 21px 0 32px; border-top: 1px solid var(--line); }
+    .foot { display: flex; justify-content: space-between; gap: 15px; color: var(--muted); font-size: 13px; }
+    .foot a:hover { color: var(--accent); text-decoration: underline; }
+    /* Original top-left and bottom-right portal locations. Reveal is purely a UI aid. */
+    #dev-portal { position: absolute; left: 9px; top: 7px; opacity: .13; z-index: 100; transition: opacity .2s; }
+    #dev-portal:hover, #dev-portal:focus-within, body.portals-visible #dev-portal { opacity: 1; }
+    #access-key { width: 88px; max-width: 100%; height: 25px; padding: 3px 6px; font-size: 11px; border: 1px solid #889b9b; border-radius: 5px; background: white; color: var(--ink); }
+    #right-corner { position: fixed; bottom: 10px; right: 10px; width: 32px; height: 32px; z-index: 100; border: 1px dashed #7a8c91; background: var(--surface); color: var(--ink); border-radius: 50%; opacity: .17; font-size: 16px; transition: opacity .2s; }
+    #right-corner:hover, #right-corner:focus-visible, body.portals-visible #right-corner { opacity: 1; }
+    #right-corner-input-container { position: fixed; display: none; gap: 6px; bottom: 49px; right: 10px; max-width: calc(100vw - 20px); z-index: 101; background: var(--surface); border: 1px solid var(--line); padding: 9px; border-radius: 9px; box-shadow: 0 8px 24px #17222f20; }
+    #right-corner-input { min-width: 0; width: 190px; background: var(--paper); border: 1px solid var(--line); padding: 6px 9px; border-radius: 5px; font-size: 13px; }
+    #right-corner-submit { border: 0; border-radius: 5px; padding: 6px 11px; color: #fff; background: var(--accent); font-size: 13px; }
+    body.portals-visible #access-key, body.portals-visible #right-corner { box-shadow: 0 0 0 3px #429e8b55; }
+    @media (max-width: 900px) {
+      .wrap { width: min(100% - 44px, 1160px); }
+      .feature-copy { padding: 27px; }
+      .feature-facts { gap: 12px 15px; padding-block: 20px; }
+      .lab { padding: 15px; }
+      .project { padding: 19px; }
+      .history-body { gap: 22px; }
+    }
+    @media (max-width: 690px) {
+      .wrap { width: calc(100% - 34px); }
+      .masthead-inner { min-height: 74px; gap: 12px; }
+      .nav { gap: 13px; font-size: 12px; }
+      .nav .history-link { display: none; }
+      .github { padding: 7px 9px; }
+      .wordmark { font-size: 17px; }
+      .hero { padding: 45px 0 27px; }
+      .hero-aside { display: none; }
+      h1 { font-size: clamp(42px, 11vw, 61px); }
+      .hero p { font-size: 15px; margin-top: 14px; }
+      .featured { grid-template-columns: 1fr; }
+      .feature-copy { padding: 26px 22px; }
+      .lab { border-left: none; border-top: 1px solid #264353; padding: 16px; }
+      .project-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+      .project { padding: 22px; }
+      .history { margin-block: 40px 35px; }
+      .history-body { grid-template-columns: 1fr; gap: 20px; }
+      .section-title .sub { display: none; }
+      .foot { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  </style>
 </head>
 <body>
+  <div id="dev-portal">
+    <input type="text" id="access-key" placeholder="System ID:" aria-label="Original top-left portal code" autocomplete="off" spellcheck="false">
+  </div>
+  <button type="button" id="right-corner" aria-label="Open original bottom-right portal" title="Original portal">↗</button>
+  <div id="right-corner-input-container">
+    <input type="text" id="right-corner-input" placeholder="Enter student username:" aria-label="Original bottom-right portal code" autocomplete="off" spellcheck="false">
+    <button type="button" id="right-corner-submit">Enter</button>
+  </div>
 
-    <!-- Top-left portal-->
-    <div id="dev-portal">
-        <input type="text" id="access-key" placeholder="System ID:">
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="./index.html">Stephen Walsh</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#projects">Projects</a>
+        <a href="#history" class="history-link">Architecture</a>
+        <a class="github" href="https://github.com/Stephenbitcoinbull/my-website" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
     </div>
-    
-    <!-- Bottom-right corner -->
-    <div id="right-corner">⚙️</div>
-    <div id="right-corner-input-container">
-        <input type="text" id="right-corner-input" placeholder="Enter student username:">
-        <button id="right-corner-submit">→</button>
-    </div>
+  </header>
 
-    <nav>
-        <div class="logo">Robotics Team Page v2.4</div>
-        <div class="nav-links">
-            <div class="dropdown">Robot Balance
-                <div class="dropdown-content">
-                    <div style="margin-bottom: 10px;"><span class="status-indicator status-online"></span> Main Gyro (online)</div>
-                    <div style="margin-bottom: 10px;"><span class="status-indicator status-online"></span> Accelerometer (online)</div>
-                    <div style="margin-bottom: 10px;"><span class="status-indicator status-warning"></span> PID Loop (calibrating)</div>
-                    <div style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;">
-                        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;" onclick="alert('Real-time stream would open here')">View Stream</button>
-                    </div>
-                </div>
-            </div>
-            <div class="dropdown">Documentation
-                <div class="dropdown-content">
-                    <div><a href="#" style="text-decoration: none; color: #333;" onclick="alert('API docs would open')">📄 API Reference</a></div>
-                    <div><a href="#" style="text-decoration: none; color: #333;" onclick="alert('Schematics would open')">🔌 Circuit Schematics</a></div>
-                    <div><a href="#" style="text-decoration: none; color: #333;" onclick="alert('Datasheets would open')">📊 Component Datasheets</a></div>
-                </div>
-            </div>
-            <div class="dropdown">Hardware
-                <div class="dropdown-content">
-                    <div>🔧 Motor Controllers (4)</div>
-                    <div>🦾 Arm Assembly v2</div>
-                    <div>📡 Sensor Array</div>
-                    <div style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;">Last calibrated: 2 days ago</div>
-                </div>
-            </div>
-            <div class="dropdown">Software
-                <div class="dropdown-content">
-                    <div>🐍 Python API v1.2.3</div>
-                    <div>☕ Java SDK v0.9.4</div>
-                    <div>📱 Mobile Controller App</div>
-                </div>
-            </div>
-            <div class="dropdown">Test Results
-                <div class="dropdown-content">
-                    <div>✅ Balance tests: 47/50 passed</div>
-                    <div>⚠️ Sensor accuracy: 94%</div>
-                    <div>❌ Motor latency: high</div>
-                </div>
-            </div>
-        </div>
-    </nav>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">Independent software portfolio</div>
+        <h1 id="page-title">Stephen Walsh</h1>
+        <p>A collection of browser-based projects, built around game development, messaging, and mathematical training.</p>
+      </div>
+      <div class="hero-aside"><strong>4</strong><span>Software projects</span></div>
+    </section>
 
-    <div class="hero">
-        <h1>Autonomous Robotics Environment <span class="status-tag">v2.4.1</span></h1>
-        <p>Real-time sensor monitoring • Hardware testing • Software simulation</p>
-        <div style="margin-top: 30px;">
-            <button class="btn btn-success" onclick="startSimulation()">▶ Start Simulation</button>
-            <button class="btn btn-warning" onclick="calibrateSensors()" style="margin-left: 10px;">⚙ Calibrate Sensors</button>
+    <section id="projects" aria-labelledby="projects-title">
+      <div class="section-title">
+        <h2 id="projects-title">Projects</h2>
+        <span class="sub">Built with HTML, CSS &amp; JavaScript</span>
+      </div>
+      <article class="featured">
+        <div class="feature-copy">
+          <div class="project-type">Game development / Canvas</div>
+          <h3>Tank Wars</h3>
+          <p>A turn-based artillery strategy game with procedural landscapes, destructible terrain, projectile physics, and an in-game economy.</p>
+          <div class="feature-facts">
+            <div><strong>2–4</strong><span>Local players</span></div>
+            <div><strong>Perlin noise</strong><span>Terrain generation</span></div>
+          </div>
+          <a class="btn btn-primary" data-launch="1" href="assets/archive/module_v1.html">Play Tank Wars <span class="arrow" aria-hidden="true">→</span></a>
         </div>
-    </div>
+        <div class="lab">
+          <div class="lab-head"><strong>Trajectory preview</strong><span>Interactive</span></div>
+          <div class="canvas-frame"><canvas id="trajectory-canvas" width="704" height="320" role="img" aria-label="Interactive model of a shell following a parabolic trajectory over terrain"></canvas></div>
+          <div class="controls">
+            <div class="control"><label for="angle">Angle <output id="angle-value" for="angle">43°</output></label><input id="angle" type="range" min="10" max="80" value="43"></div>
+            <div class="control"><label for="power">Power <output id="power-value" for="power">75%</output></label><input id="power" type="range" min="20" max="100" value="75"></div>
+          </div>
+          <p class="lab-note">A simplified live illustration using Tank Wars' projectile physics.</p>
+        </div>
+      </article>
 
-    <div class="content">
-        <!-- Main Status Card -->
-        <div class="card">
-            <h2>🤖 Robot Status</h2>
-            <div class="metric-container">
-                <div class="metric">
-                    <div class="metric-value" id="battery-level">87%</div>
-                    <div class="metric-label">Battery</div>
-                </div>
-                <div class="metric">
-                    <div class="metric-value" id="temp-level">42°C</div>
-                    <div class="metric-label">Core Temp</div>
-                </div>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Main Controller:</span>
-                <span class="data-value"><span class="status-indicator status-online"></span> Online</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Motor Drivers:</span>
-                <span class="data-value"><span class="status-indicator status-online"></span> 4/4 active</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Sensor Array:</span>
-                <span class="data-value"><span class="status-indicator status-warning"></span> 6/8 online</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">WiFi Signal:</span>
-                <span class="data-value">-48 dBm</span>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="cpu-progress" style="width: 34%;"></div>
-            </div>
-            <div class="data-row">
-                <span class="data-label">CPU Load:</span>
-                <span class="data-value" id="cpu-load">34%</span>
-            </div>
-            <div class="button-group">
-                <button class="btn btn-primary" onclick="rebootRobot()">🔄 Reboot</button>
-                <button class="btn btn-warning" onclick="emergencyStop()">⏹ Emergency Stop</button>
-            </div>
-        </div>
-        
-        <!-- Sensor Data Card -->
-        <div class="card">
-            <h2>📊 Live Sensor Data</h2>
-            <div class="data-row">
-                <span class="data-label">Gyro (X/Y/Z):</span>
-                <span class="data-value" id="gyro-data">0.2 / -0.1 / 9.8</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Accelerometer:</span>
-                <span class="data-value" id="accel-data">0.98g / 0.02g / 0.01g</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Magnetometer:</span>
-                <span class="data-value" id="mag-data">31µT / -12µT / 8µT</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Ultrasonic (front):</span>
-                <span class="data-value" id="sonic-data">124 cm</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">IR Array:</span>
-                <span class="data-value">[0,0,1,1,0,1,0,0]</span>
-            </div>
-            <div class="button-group">
-                <button class="btn btn-primary" onclick="refreshSensors()">🔄 Refresh</button>
-                <button class="btn btn-success" onclick="logSensorData()">📝 Log Data</button>
-            </div>
-        </div>
-        
-        <!-- PID Tuning Card -->
-        <div class="card">
-            <h2>⚙ PID Loop Tuning</h2>
-            <div class="data-row">
-                <span class="data-label">P (Proportional):</span>
-                <span class="data-value" id="p-value">1.20</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width: 60%;"></div></div>
-            <div class="data-row">
-                <span class="data-label">I (Integral):</span>
-                <span class="data-value" id="i-value">0.05</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width: 25%;"></div></div>
-            <div class="data-row">
-                <span class="data-label">D (Derivative):</span>
-                <span class="data-value" id="d-value">0.30</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width: 30%;"></div></div>
-            <div class="data-row">
-                <span class="data-label">Setpoint:</span>
-                <span class="data-value">0.0°</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Current Error:</span>
-                <span class="data-value" id="pid-error">+0.4°</span>
-            </div>
-            <div class="button-group">
-                <button class="btn btn-primary" onclick="tunePID()">🎛 Auto-tune</button>
-                <button class="btn btn-warning" onclick="resetPID()">↺ Reset</button>
-            </div>
-        </div>
-        
-        <!-- Motor Control Card -->
-        <div class="card">
-            <h2>🔧 Motor Diagnostics</h2>
-            <div class="data-row">
-                <span class="data-label">Motor 1 (Left):</span>
-                <span class="data-value"><span class="status-indicator status-online"></span> 1450 RPM</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Motor 2 (Right):</span>
-                <span class="data-value"><span class="status-indicator status-online"></span> 1432 RPM</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Motor 3 (Arm):</span>
-                <span class="data-value"><span class="status-indicator status-warning"></span> 320 RPM</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Motor 4 (Gripper):</span>
-                <span class="data-value"><span class="status-indicator status-online"></span> Idle</span>
-            </div>
-            <div class="data-row">
-                <span class="data-label">Total Current Draw:</span>
-                <span class="data-value">3.2 A</span>
-            </div>
-            <div class="button-group">
-                <button class="btn btn-primary" onclick="testMotors()">🔍 Test All</button>
-                <button class="btn btn-success" onclick="stopMotors()">⏹ Stop</button>
-            </div>
-        </div>
-        
-        <!-- System Log Card -->
-        <div class="card" style="grid-column: 1 / -1;">
-            <h2>📋 System Console</h2>
-            <div class="log-console" id="log-console">
-                <div class="log-entry"><span class="log-time">[10:23:45]</span> System initialized</div>
-                <div class="log-entry"><span class="log-time">[10:23:46]</span> Sensor array self-test: PASS</div>
-                <div class="log-entry"><span class="log-time">[10:23:48]</span> Motor controllers detected: 4/4</div>
-                <div class="log-entry"><span class="log-time">[10:23:52]</span> PID loop started @ 100Hz</div>
-                <div class="log-entry"><span class="log-time">[10:24:01]</span> Calibration: Gyro offset -0.02°/s</div>
-                <div class="log-entry"><span class="log-time">[10:24:15]</span> Battery: 87%, 20.3V, 3.2A</div>
-                <div class="log-entry"><span class="log-time">[10:24:30]</span> WiFi signal: -48dBm (good)</div>
-                <div class="log-entry"><span class="log-time">[10:24:45]</span> Temperature: 42°C (nominal)</div>
-            </div>
-            <div class="button-group" style="margin-top: 15px;">
-                <button class="btn btn-primary" onclick="addLogEntry('Manual diagnostic triggered')">🔍 Run Diagnostic</button>
-                <button class="btn btn-success" onclick="clearLog()">🧹 Clear Log</button>
-                <button class="btn btn-warning" onclick="exportLog()">📤 Export Log</button>
-            </div>
-        </div>
-    </div>
-    
-    <footer>
-        Robotics Team Internal Use Only • Last build: 2026-02-22 • All data simulated for testing
-    </footer>
+      <div class="project-grid">
+        <article class="project">
+          <div class="project-icon chat-icon" aria-hidden="true">[··]</div>
+          <div class="project-type">Web application / Supabase</div>
+          <h3>The Great Social Network (TGSN)</h3>
+          <p>A real-time messaging prototype with account registration, friend requests, contact aliases, and unread-message notifications. The name was chosen tongue-in-cheek.</p>
+          <div class="push"></div>
+          <div class="detail"><strong>Implementation:</strong> PostgreSQL, Supabase Realtime, bcrypt</div>
+          <a class="btn btn-outline" data-launch="2" href="assets/archive/module_v2.html">Open prototype <span class="arrow" aria-hidden="true">→</span></a>
+        </article>
+        <article class="project">
+          <div class="project-icon" aria-hidden="true">♞</div>
+          <div class="project-type">Educational tool / Chess</div>
+          <h3>Blindfold Chess Trainer</h3>
+          <p>Develop an internal representation of the chessboard through square identification, mental piece navigation, and coordinate arithmetic.</p>
+          <div class="push"></div>
+          <div class="detail"><strong>Training:</strong> Four modes, timed and untimed practice, board orientation</div>
+          <a class="btn btn-outline" data-launch="3" href="assets/archive/module_v3.html">Start trainer <span class="arrow" aria-hidden="true">→</span></a>
+        </article>
+        <article class="project">
+          <div class="project-icon" aria-hidden="true">√x</div>
+          <div class="project-type">Educational tool / Mathematics</div>
+          <h3>Mental Math Maniac</h3>
+          <p>Practise arithmetic, roots, logarithms and trigonometry, and track changes in calculation speed and accuracy over time.</p>
+          <div class="push"></div>
+          <div class="detail"><strong>Statistics:</strong> Local progress tracking, response times and error rates</div>
+          <a class="btn btn-outline" data-launch="4" href="assets/archive/module_v4.html">Start training <span class="arrow" aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
 
-    <script>
-        const TOP_LEFT_HASH = "fab74b1393f23152984a71e5f0df8fa7b52a37260d99000a08571d101346f65b"; 
-        const BOTTOM_RIGHT_HASH = "8ec87381be4d09b1a51d0130a6e4be8b7b87d55d338d21643909af9079c23283"; 
+    <section id="history" class="history" aria-labelledby="history-title">
+      <div class="section-title"><h2 id="history-title">Architecture &amp; history</h2></div>
+      <div class="history-body">
+        <div class="history-copy">
+          <h3>The original project portals</h3>
+          <p>During my time at Villa Maria, I developed this site as a way to share my projects with friends without displaying them on the main page. Two concealed inputs on the original homepage accepted codes that directed visitors to the different applications.</p>
+          <p>I have since redesigned the landing page (index.html) for this portfolio, while leaving the projects themselves unchanged. The original portals and their hash-based routing remain accessible alongside the new direct links.</p>
+          <button type="button" id="reveal-portals" class="btn btn-outline" aria-pressed="false">Reveal original portals <span class="arrow" aria-hidden="true">↗</span></button>
+          <p id="portal-status" role="status" hidden></p>
+        </div>
+        <div class="flow" aria-label="Original website architecture">
+          <div class="step"><span class="tech">Hosting</span><strong>GitHub Pages</strong><span>Static HTML, CSS and JavaScript on a custom domain.</span></div>
+          <div class="step"><span class="tech">Routing</span><strong>SHA-256 portals</strong><span>Input hashes selected an application without storing the original codes.</span></div>
+          <div class="step"><span class="tech">Content</span><strong>StatiCrypt</strong><span>Encrypted HTML generated using a GitHub Actions workflow.</span></div>
+          <div class="step"><span class="tech">Data</span><strong>Supabase</strong><span>Database and real-time events for the messaging prototype.</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap foot"><span>Stephen Walsh · shwalsh.com</span><a href="https://github.com/Stephenbitcoinbull/my-website" target="_blank" rel="noopener noreferrer">View source repository ↗</a></div></footer>
+
+  <script>
+const TOP_LEFT_HASH = "fab74b1393f23152984a71e5f0df8fa7b52a37260d99000a08571d101346f65b";
+        const BOTTOM_RIGHT_HASH = "8ec87381be4d09b1a51d0130a6e4be8b7b87d55d338d21643909af9079c23283";
         const CHESS_HASH = "ac739dccd121f71261d87461256e9ca70d8e3b6dbbcc9076d5f3b50c73a5d22d";
         const MATH_HASH = "58a6d6801ae771e632351013ffe8e53628287bf5310e469c8c48573669011ef0";
 
@@ -591,10 +261,10 @@
 
         inputField.addEventListener('change', async () => {
             const userInput = inputField.value;
-            if (userInput.length < 3) return; 
-            
+            if (userInput.length < 3) return;
+
             const hashedInput = await hashString(userInput);
-            
+
             if (hashedInput === TOP_LEFT_HASH) {
                 sessionStorage.setItem('auth', 'true');
                 window.location.href = "assets/archive/module_v1.encrypted.html";
@@ -604,7 +274,7 @@
             }
         });
 
-        
+
         const secretCorner = document.getElementById('right-corner');
         const secretContainer = document.getElementById('right-corner-input-container');
         const secretInput = document.getElementById('right-corner-input');
@@ -624,9 +294,9 @@
         secretSubmit.addEventListener('click', async () => {
             const userInput = secretInput.value;
             if (!userInput) return;
-            
+
             const hashedInput = await hashString(userInput);
-            
+
             if (hashedInput === BOTTOM_RIGHT_HASH) {
                 sessionStorage.setItem('auth', 'true');
                 window.location.href = "assets/archive/module_v2.encrypted.html";
@@ -651,120 +321,114 @@
                 secretSubmit.click();
             }
         });
-        
-        // Interactive functions
-        function startSimulation() {
-            addLogEntry('Simulation started');
-            updateMetrics();
+  </script>
+  <script>
+    // Direct, reviewer-friendly navigation to the existing plaintext applications.
+    // The applications retain their original one-use sessionStorage gate.
+    document.querySelectorAll('[data-launch]').forEach(link => {
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        sessionStorage.setItem('auth', 'true');
+        window.location.assign(link.getAttribute('href'));
+      });
+    });
+
+    const reveal = document.getElementById('reveal-portals');
+    const portalStatus = document.getElementById('portal-status');
+    reveal.addEventListener('click', () => {
+      const visible = document.body.classList.toggle('portals-visible');
+      reveal.setAttribute('aria-pressed', visible ? 'true' : 'false');
+      reveal.firstChild.textContent = visible ? 'Hide original portals ' : 'Reveal original portals ';
+      portalStatus.hidden = !visible;
+      if (visible) {
+        portalStatus.textContent = 'The original inputs are highlighted in the top-left and bottom-right corners.';
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }
+    });
+
+    // A small standalone model: use the same power scale and gravity as calculateTrajectory
+    // in module_v1.html. This is not a screenshot or the full game engine.
+    const canvas = document.getElementById('trajectory-canvas');
+    const ctx = canvas.getContext('2d');
+    const angleControl = document.getElementById('angle');
+    const powerControl = document.getElementById('power');
+    const W = 704, H = 320;
+    // World coordinates deliberately match the original game's 1200x600 canvas.
+    const worldWidth = 1200, worldHeight = 600;
+    const groundPoints = [[0,434],[100,450],[220,411],[320,426],[415,495],[560,511],[690,460],[810,402],[925,433],[1040,378],[1200,415]];
+    function terrain(x) {
+      for (let i = 1; i < groundPoints.length; i++) {
+        const [bX,bY] = groundPoints[i], [aX,aY] = groundPoints[i-1];
+        if (x <= bX) {
+          const t = Math.max(0, (x-aX)/(bX-aX));
+          const s = t*t*(3-2*t);
+          return aY + (bY-aY)*s;
         }
-        
-        function calibrateSensors() {
-            addLogEntry('Sensor calibration initiated');
-            let progress = 0;
-            const interval = setInterval(() => {
-                progress += 10;
-                addLogEntry(`Calibration ${progress}% complete`);
-                if (progress >= 100) {
-                    clearInterval(interval);
-                    addLogEntry('Calibration complete');
-                }
-            }, 300);
-        }
-        
-        function rebootRobot() {
-            addLogEntry('REBOOT: System restarting...');
-            setTimeout(() => {
-                addLogEntry('REBOOT: System online');
-                addLogEntry('REBOOT: Self-test passed');
-            }, 2000);
-        }
-        
-        function emergencyStop() {
-            addLogEntry('⚠️ EMERGENCY STOP ACTIVATED');
-            document.getElementById('motor-status').innerHTML = '<span class="status-indicator status-offline"></span> Stopped';
-        }
-        
-        function refreshSensors() {
-            addLogEntry('Refreshing sensor data...');
-            
-            document.getElementById('gyro-data').innerText = (Math.random()*0.5).toFixed(1) + ' / ' + (Math.random()*0.3-0.15).toFixed(1) + ' / 9.8';
-            document.getElementById('accel-data').innerText = (0.98 + Math.random()*0.04).toFixed(2) + 'g / ' + (Math.random()*0.05).toFixed(2) + 'g / ' + (Math.random()*0.05).toFixed(2) + 'g';
-        }
-        
-        function logSensorData() {
-            addLogEntry('Sensor data logged to file: sensor_log_20260222.csv');
-        }
-        
-        function tunePID() {
-            addLogEntry('PID auto-tuning started');
-            let p = 1.2, i = 0.05, d = 0.3;
-            const interval = setInterval(() => {
-                p += (Math.random() - 0.5) * 0.1;
-                i += (Math.random() - 0.5) * 0.01;
-                d += (Math.random() - 0.5) * 0.05;
-                document.getElementById('p-value').innerText = p.toFixed(2);
-                document.getElementById('i-value').innerText = i.toFixed(3);
-                document.getElementById('d-value').innerText = d.toFixed(2);
-                document.getElementById('pid-error').innerText = (Math.random()*1-0.5).toFixed(1) + '°';
-            }, 500);
-            setTimeout(() => clearInterval(interval), 5000);
-        }
-        
-        function resetPID() {
-            document.getElementById('p-value').innerText = '1.20';
-            document.getElementById('i-value').innerText = '0.05';
-            document.getElementById('d-value').innerText = '0.30';
-            document.getElementById('pid-error').innerText = '+0.0°';
-            addLogEntry('PID parameters reset to defaults');
-        }
-        
-        function testMotors() {
-            addLogEntry('Motor test sequence initiated');
-            addLogEntry('Motor 1: 1450 RPM');
-            addLogEntry('Motor 2: 1432 RPM'); 
-            addLogEntry('Motor 3: 320 RPM');
-            addLogEntry('Motor 4: Idle');
-        }
-        
-        function stopMotors() {
-            addLogEntry('⏹ All motors stopped');
-        }
-        
-        function updateMetrics() {
-            setInterval(() => {
-                document.getElementById('cpu-load').innerText = (Math.random()*40+20).toFixed(0) + '%';
-                document.getElementById('cpu-progress').style.width = document.getElementById('cpu-load').innerText;
-                document.getElementById('battery-level').innerText = (Math.random()*20+75).toFixed(0) + '%';
-                document.getElementById('temp-level').innerText = (Math.random()*10+38).toFixed(0) + '°C';
-            }, 3000);
-        }
-        
-        function addLogEntry(message) {
-            const console = document.getElementById('log-console');
-            const time = new Date();
-            const timeStr = '[' + 
-                time.getHours().toString().padStart(2,'0') + ':' +
-                time.getMinutes().toString().padStart(2,'0') + ':' +
-                time.getSeconds().toString().padStart(2,'0') + ']';
-            const entry = document.createElement('div');
-            entry.className = 'log-entry';
-            entry.innerHTML = '<span class="log-time">' + timeStr + '</span> ' + message;
-            console.appendChild(entry);
-            console.scrollTop = console.scrollHeight;
-        }
-        
-        function clearLog() {
-            document.getElementById('log-console').innerHTML = '';
-            addLogEntry('Console cleared');
-        }
-        
-        function exportLog() {
-            addLogEntry('Log exported to system_log.txt');
-            alert('Log would download here');
-        }
-        
-        // Initialize with some metrics
-        updateMetrics();
-    </script>
+      }
+      return groundPoints[groundPoints.length-1][1];
+    }
+    const sx = x => x*W/worldWidth;
+    const sy = y => y*H/worldHeight;
+    function drawTank(x, color, angle) {
+      const gx = sx(x), gy = sy(terrain(x));
+      ctx.fillStyle = '#111f2b';
+      ctx.fillRect(gx-12, gy-5, 24, 5);
+      ctx.fillStyle = color;
+      ctx.fillRect(gx-12, gy-15, 24, 8);
+      ctx.fillRect(gx-6, gy-19, 12, 5);
+      ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = color;
+      ctx.beginPath(); ctx.moveTo(gx,gy-17);
+      ctx.lineTo(gx+Math.cos(angle)*17, gy-17-Math.sin(angle)*17); ctx.stroke();
+    }
+    function draw() {
+      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+      if (canvas.width !== W*dpr || canvas.height !== H*dpr) {
+        canvas.width = W*dpr; canvas.height = H*dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const angle = Number(angleControl.value);
+      const power = Number(powerControl.value);
+      document.getElementById('angle-value').textContent = angle+'°';
+      document.getElementById('power-value').textContent = power+'%';
+      const sky = ctx.createLinearGradient(0,0,0,H);
+      sky.addColorStop(0,'#12283d'); sky.addColorStop(1,'#244b5a');
+      ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle = '#8baeb91c'; ctx.lineWidth = 1;
+      for (let x=0; x<W; x+=44) {ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+      for (let y=0; y<H; y+=40) {ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+      // Mountain silhouettes and the playable ground profile.
+      ctx.fillStyle = '#203a4e'; ctx.beginPath(); ctx.moveTo(0,H);
+      [[0,195],[77,128],[133,157],[221,94],[335,174],[418,122],[495,155],[586,91],[704,136]].forEach(p=>ctx.lineTo(...p));
+      ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+      const land = ctx.createLinearGradient(0,180,0,H);
+      land.addColorStop(0,'#477b71'); land.addColorStop(1,'#183d3c');
+      ctx.beginPath(); ctx.moveTo(0,H);
+      for (let x=0;x<=worldWidth;x+=4) ctx.lineTo(sx(x),sy(terrain(x)));
+      ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=land;ctx.fill();
+      ctx.beginPath();
+      for(let x=0;x<=worldWidth;x+=4) {const p=[sx(x),sy(terrain(x))]; if(x===0)ctx.moveTo(...p);else ctx.lineTo(...p);}
+      ctx.strokeStyle='#9dbb91';ctx.lineWidth=2;ctx.stroke();
+      const a = angle*Math.PI/180, sourceX=180;
+      drawTank(sourceX,'#87d8d1',a);
+      drawTank(1040,'#efac7a',Math.PI*.78);
+      let x=sourceX+Math.cos(a)*18, y=terrain(sourceX)-27-Math.sin(a)*18;
+      let vx=Math.cos(a)*power*.12, vy=-Math.sin(a)*power*.12;
+      const points=[];
+      for(let i=0;i<300;i++){
+        vy+=.12; x+=vx; y+=vy;
+        if(i%3===0)points.push([sx(x),sy(y)]);
+        if(y>=terrain(x)||x>worldWidth+50||x<-50||y>worldHeight+50)break;
+      }
+      ctx.fillStyle='#f7e9ad';
+      points.forEach(([px,py],i)=>{ctx.globalAlpha=.45+.55*(i/Math.max(points.length-1,1));ctx.beginPath();ctx.arc(px,py,2.1,0,Math.PI*2);ctx.fill();});
+      ctx.globalAlpha=1;
+      if(points.length){ const [px,py]=points[points.length-1];ctx.strokeStyle='#f7e9ad';ctx.lineWidth=1;ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.stroke(); }
+      ctx.fillStyle='#d5e6e4';ctx.font='11px ui-monospace, Consolas, monospace';ctx.fillText('PLAYER 1',sx(sourceX)-22,sy(terrain(sourceX))-28);ctx.fillText('PLAYER 2',sx(1040)-22,sy(terrain(1040))-28);
+    }
+    angleControl.addEventListener('input',draw);
+    powerControl.addEventListener('input',draw);
+    window.addEventListener('resize',draw);
+    draw();
+  </script>
 </body>
 </html>
